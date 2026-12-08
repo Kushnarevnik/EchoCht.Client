@@ -1,0 +1,116 @@
+<Window x:Class="EchoChat.Client.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Echo — вход"
+        Height="680"
+        Width="480"
+        MinHeight="620"
+        MinWidth="440"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
+        FontFamily="Segoe UI"
+        Foreground="{DynamicResource TextBrush}"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        FocusManager.FocusedElement="{Binding ElementName=ServerTextBox}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Grid>
+        <Border Width="420"
+                Padding="32"
+                Background="{DynamicResource SurfaceSolidBrush}"
+                CornerRadius="24"
+                BorderBrush="{DynamicResource PanelBorderBrush}"
+                BorderThickness="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="48" ShadowDepth="0" Opacity="0.5" Color="Black" />
+            </Border.Effect>
+
+            <StackPanel>
+                <TextBlock Text="Echo"
+                           FontSize="38"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource AccentBrush}"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="мессенджер"
+                           FontSize="13"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           HorizontalAlignment="Center"
+                           Margin="0,2,0,0" />
+
+                <TextBlock Text="Адрес сервера" Style="{StaticResource FieldLabel}" Margin="2,24,0,6" />
+                <TextBox x:Name="ServerTextBox" Height="42" />
+
+                <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="LoginTabButton"
+                            Grid.Column="0"
+                            Content="Вход"
+                            Style="{StaticResource TabActiveButton}"
+                            Margin="0,0,6,0"
+                            Click="LoginTabButton_Click" />
+                    <Button x:Name="RegisterTabButton"
+                            Grid.Column="1"
+                            Content="Регистрация"
+                            Style="{StaticResource TabInactiveButton}"
+                            Margin="6,0,0,0"
+                            Click="RegisterTabButton_Click" />
+                </Grid>
+
+                <StackPanel x:Name="LoginPanel" Margin="0,16,0,0">
+                    <TextBlock Text="Логин" Style="{StaticResource FieldLabel}" />
+                    <TextBox x:Name="LoginUsernameTextBox" Height="42" />
+
+                    <TextBlock Text="Пароль" Style="{StaticResource FieldLabel}" Margin="2,12,0,6" />
+                    <PasswordBox x:Name="LoginPasswordBox" Height="42" />
+
+                    <Button x:Name="LoginButton"
+                            Content="Войти"
+                            Style="{StaticResource PrimaryButton}"
+                            Margin="0,20,0,0"
+                            Click="LoginButton_Click" />
+                </StackPanel>
+
+                <StackPanel x:Name="RegisterPanel" Margin="0,16,0,0" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                            <TextBlock Text="Имя" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="RegisterFirstNameTextBox" Height="42" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                            <TextBlock Text="Фамилия" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="RegisterLastNameTextBox" Height="42" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Логин" Style="{StaticResource FieldLabel}" Margin="2,12,0,6" />
+                    <TextBox x:Name="RegisterUsernameTextBox" Height="42" />
+
+                    <TextBlock Text="Пароль" Style="{StaticResource FieldLabel}" Margin="2,12,0,6" />
+                    <PasswordBox x:Name="RegisterPasswordBox" Height="42" />
+
+                    <Button x:Name="RegisterButton"
+                            Content="Зарегистрироваться"
+                            Style="{StaticResource PrimaryButton}"
+                            Margin="0,20,0,0"
+                            Click="RegisterButton_Click" />
+                </StackPanel>
+
+                <TextBlock x:Name="ErrorTextBlock"
+                           Foreground="{StaticResource DangerBrush}"
+                           FontSize="13"
+                           TextWrapping="Wrap"
+                           Margin="0,14,0,0"
+                           Visibility="Collapsed" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
