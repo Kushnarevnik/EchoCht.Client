@@ -31,21 +31,47 @@
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
                 <StackPanel Width="520" HorizontalAlignment="Center" Margin="0,0,0,28">
                     <Border x:Name="BannerBorder"
-                            Height="130"
+                            Height="150"
                             CornerRadius="16"
                             Background="{DynamicResource InputBackgroundBrush}"
                             ClipToBounds="True"
+                            MouseLeftButtonDown="BannerBorder_MouseLeftButtonDown"
+                            MouseMove="BannerBorder_MouseMove"
                             MouseLeftButtonUp="BannerBorder_MouseLeftButtonUp"
                             Cursor="Hand">
-                        <Grid>
-                            <Image x:Name="BannerImage" Stretch="UniformToFill" Opacity="0.8" />
+                        <Grid x:Name="BannerViewport" ClipToBounds="True">
+                            <Canvas x:Name="BannerCanvas" ClipToBounds="True">
+                                <Image x:Name="BannerImage" Stretch="Fill" />
+                            </Canvas>
                             <TextBlock x:Name="BannerHint"
                                        Text="Нажмите, чтобы выбрать баннер"
                                        Style="{StaticResource MutedText}"
                                        HorizontalAlignment="Center"
-                                       VerticalAlignment="Center" />
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False" />
                         </Grid>
                     </Border>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Slider x:Name="BannerZoomSlider"
+                                Minimum="100"
+                                Maximum="300"
+                                Value="100"
+                                IsEnabled="False"
+                                TickFrequency="5"
+                                IsSnapToTickEnabled="True"
+                                ValueChanged="BannerZoomSlider_ValueChanged" />
+                        <TextBlock x:Name="BannerZoomLabel"
+                                   Grid.Column="1"
+                                   Text="100%"
+                                   Style="{StaticResource MutedText}"
+                                   VerticalAlignment="Center"
+                                   Margin="10,0,0,0" />
+                    </Grid>
 
                     <Grid Margin="0,12,0,0">
                         <Grid.ColumnDefinitions>
@@ -75,9 +101,9 @@
 
                         <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Аватарка и баннер"
-                                       FontSize="13"
+                                       FontSize="14"
                                        FontWeight="SemiBold" />
-                            <TextBlock Text="Нажмите на картинку, чтобы выбрать файл. Баннер показывается с прозрачностью 80%."
+                            <TextBlock Text="Нажмите на баннер, чтобы выбрать файл. Готовую картинку можно двигать мышью и увеличивать ползунком."
                                        Style="{StaticResource MutedText}"
                                        TextWrapping="Wrap"
                                        Margin="0,4,0,0" />
