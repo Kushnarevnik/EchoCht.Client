@@ -1,0 +1,36 @@
+<UserControl x:Class="EchoChat.Client.Views.CreateSelectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{DynamicResource TextBrush}">
+    <Grid Margin="32">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Button Content="← Назад"
+                Style="{StaticResource BackButton}"
+                HorizontalAlignment="Left"
+                Click="BackButton_Click" />
+
+        <StackPanel Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <TextBlock Text="Что создать?"
+                       Style="{StaticResource PageTitle}"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="Выберите, что хотите создать."
+                       Style="{StaticResource HintText}"
+                       Margin="0,0,0,18" />
+            <Button Content="Контакт"
+                    Style="{StaticResource ChoiceButton}"
+                    Click="ContactButton_Click" />
+            <Button Content="Группа"
+                    Style="{StaticResource ChoiceButton}"
+                    Click="GroupButton_Click" />
+            <Button Content="Личный чат"
+                    Style="{StaticResource ChoiceButton}"
+                    Click="PersonalChatButton_Click" />
+        </StackPanel>
+    </Grid>
+</UserControl>
