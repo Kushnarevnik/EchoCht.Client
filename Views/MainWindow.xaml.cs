@@ -5,6 +5,7 @@ using System.IO;
 using System.Media;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -29,6 +30,7 @@ namespace EchoChat.Client.Views
         private MusicTrackDto? currentTrack;
         private MusicPanelState musicState = MusicPanelState.Collapsed;
         private bool sliderDragging;
+        private bool isPlaying;
         private int unreadCount;
         private int notifyUnreadCount;
         private bool unreadInitialized;
@@ -50,6 +52,7 @@ namespace EchoChat.Client.Views
             musicTimer.Interval = TimeSpan.FromMilliseconds(400);
             musicTimer.Tick += MusicTimer_Tick;
 
+            player.ScrubbingEnabled = true;
             player.MediaOpened += Player_MediaOpened;
             player.MediaEnded += Player_MediaEnded;
             player.MediaFailed += Player_MediaFailed;
@@ -629,22 +632,25 @@ namespace EchoChat.Client.Views
                 return;
             }
 
-            if (MusicPlayButton.Content?.ToString() == "❚❚")
+            if (isPlaying)
             {
                 player.Pause();
-                MusicPlayButton.Content = "▶";
+                isPlaying = false;
             }
             else
             {
                 player.Play();
-                MusicPlayButton.Content = "❚❚";
+                isPlaying = true;
             }
+
+            UpdatePlayIcon();
         }
 
         private void MusicStopButton_Click(object sender, RoutedEventArgs e)
         {
             player.Stop();
-            MusicPlayButton.Content = "▶";
+            isPlaying = false;
+            UpdatePlayIcon();
             MusicSlider.Value = 0;
             MusicCurrentText.Text = "0:00";
         }
@@ -722,9 +728,10 @@ namespace EchoChat.Client.Views
                 var metadata = AudioMetadata.Read(track.FilePath);
                 var title = string.IsNullOrWhiteSpace(metadata.Title) ? track.Title : metadata.Title;
                 var artist = string.IsNullOrWhiteSpace(metadata.Artist) ? track.Artist : metadata.Artist;
-                player.Open(new Uri(track.FilePath));
+                player.Open(new Uri(Path.GetFullPath(track.FilePath)));
                 player.Play();
-                MusicPlayButton.Content = "❚❚";
+                isPlaying = true;
+                UpdatePlayIcon();
                 MusicTitleText.Text = string.IsNullOrWhiteSpace(title) ? Path.GetFileNameWithoutExtension(track.FilePath) : title;
                 MusicArtistText.Text = string.IsNullOrWhiteSpace(artist) || artist == "Неизвестный исполнитель" ? "Исполнитель не указан" : artist;
                 MusicCoverPlaceholder.Visibility = Visibility.Visible;
@@ -751,7 +758,8 @@ namespace EchoChat.Client.Views
 
         private void Player_MediaEnded(object? sender, EventArgs e)
         {
-            MusicPlayButton.Content = "▶";
+            isPlaying = false;
+            UpdatePlayIcon();
             MusicSlider.Value = 0;
             MusicCurrentText.Text = "0:00";
         }
@@ -759,9 +767,16 @@ namespace EchoChat.Client.Views
         private void Player_MediaFailed(object? sender, ExceptionEventArgs e)
         {
             Debug.WriteLine($"Не удалось воспроизвести песню: {e.ErrorException.Message}");
-            MusicPlayButton.Content = "▶";
+            isPlaying = false;
+            UpdatePlayIcon();
             MusicSlider.Value = 0;
             MusicCurrentText.Text = "0:00";
+        }
+
+        private void UpdatePlayIcon()
+        {
+            MusicPlayIcon.Visibility = isPlaying ? Visibility.Collapsed : Visibility.Visible;
+            MusicPauseIcon.Visibility = isPlaying ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void MusicTimer_Tick(object? sender, EventArgs e)
@@ -775,6 +790,7 @@ namespace EchoChat.Client.Views
             MusicSlider.Maximum = Math.Max(1, duration.TotalSeconds);
             MusicSlider.Value = player.Position.TotalSeconds;
             MusicCurrentText.Text = FormatTime(player.Position);
+            MusicDurationText.Text = FormatTime(duration);
         }
 
         private void MusicSlider_DragStarted(object sender, RoutedEventArgs e)
@@ -785,10 +801,23 @@ namespace EchoChat.Client.Views
         private void MusicSlider_DragCompleted(object sender, RoutedEventArgs e)
         {
             sliderDragging = false;
-            if (currentTrack is not null)
+            SeekToSlider();
+        }
+
+        private void MusicSlider_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            SeekToSlider();
+        }
+
+        private void SeekToSlider()
+        {
+            if (currentTrack is null || !player.NaturalDuration.HasTimeSpan)
             {
-                player.Position = TimeSpan.FromSeconds(MusicSlider.Value);
+                return;
             }
+
+            player.Position = TimeSpan.FromSeconds(MusicSlider.Value);
+            MusicCurrentText.Text = FormatTime(TimeSpan.FromSeconds(MusicSlider.Value));
         }
 
         private static string FormatTime(TimeSpan time) =>

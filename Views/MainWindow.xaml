@@ -7,6 +7,7 @@
         MinWidth="1000"
         MinHeight="700"
         FontFamily="Segoe UI"
+        FontSize="14"
         Foreground="{DynamicResource TextBrush}"
         Background="{DynamicResource WindowBackgroundBrush}"
         UseLayoutRounding="True"
@@ -70,7 +71,7 @@
                         <TextBlock x:Name="MusicTitleText"
                                    Grid.Row="0"
                                    Text="Музыка"
-                                   FontSize="15"
+                                   FontSize="17"
                                    FontWeight="SemiBold"
                                    TextWrapping="NoWrap"
                                    TextTrimming="CharacterEllipsis" />
@@ -78,9 +79,10 @@
                                    Grid.Row="1"
                                    Text="Выберите песню в профиле"
                                    Style="{StaticResource MutedText}"
+                                   FontSize="14"
                                    TextWrapping="NoWrap"
                                    TextTrimming="CharacterEllipsis"
-                                   Margin="0,2,0,0" />
+                                   Margin="0,3,0,0" />
 
                         <Grid x:Name="MusicProgressPanel" Grid.Row="2" Margin="0,8,0,0">
                             <Grid.RowDefinitions>
@@ -95,57 +97,135 @@
                                     VerticalAlignment="Center"
                                     IsMoveToPointEnabled="True"
                                     Thumb.DragStarted="MusicSlider_DragStarted"
-                                    Thumb.DragCompleted="MusicSlider_DragCompleted" />
+                                    Thumb.DragCompleted="MusicSlider_DragCompleted"
+                                    PreviewMouseLeftButtonUp="MusicSlider_MouseLeftButtonUp" />
                             <Grid Grid.Row="1">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="MusicCurrentText" Text="0:00" Style="{StaticResource MutedText}" />
-                                <TextBlock x:Name="MusicDurationText" Grid.Column="1" Text="0:00" Style="{StaticResource MutedText}" />
+                                <TextBlock x:Name="MusicCurrentText" Text="0:00" Style="{StaticResource MutedText}" FontSize="13" />
+                                <TextBlock x:Name="MusicDurationText" Grid.Column="1" Text="0:00" Style="{StaticResource MutedText}" FontSize="13" />
                             </Grid>
                         </Grid>
                     </Grid>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button x:Name="MusicPlayButton"
-                                Content="▶"
                                 Style="{StaticResource IconButton}"
                                 Width="42"
                                 Height="42"
+                                Padding="0"
                                 Margin="2,0"
-                                Click="MusicPlayButton_Click" />
+                                ToolTip="Слушать или пауза"
+                                Click="MusicPlayButton_Click">
+                            <Grid Width="18" Height="18">
+                                <Path x:Name="MusicPlayIcon"
+                                      Data="M 2,1 L 16,9 L 2,17 Z"
+                                      Fill="{DynamicResource TextBrush}"
+                                      Stretch="Uniform"
+                                      Width="14"
+                                      Height="16"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                                <Grid x:Name="MusicPauseIcon"
+                                      Width="14"
+                                      Height="16"
+                                      Visibility="Collapsed"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center">
+                                    <Rectangle Width="4"
+                                               Height="16"
+                                               RadiusX="1"
+                                               RadiusY="1"
+                                               Fill="{DynamicResource TextBrush}"
+                                               HorizontalAlignment="Left" />
+                                    <Rectangle Width="4"
+                                               Height="16"
+                                               RadiusX="1"
+                                               RadiusY="1"
+                                               Fill="{DynamicResource TextBrush}"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                            </Grid>
+                        </Button>
                         <Button x:Name="MusicStopButton"
-                                Content="■"
                                 Style="{StaticResource IconButton}"
                                 Width="42"
                                 Height="42"
+                                Padding="0"
                                 Margin="2,0"
-                                Click="MusicStopButton_Click" />
+                                ToolTip="Стоп"
+                                Click="MusicStopButton_Click">
+                            <Rectangle Width="13"
+                                       Height="13"
+                                       RadiusX="2"
+                                       RadiusY="2"
+                                       Fill="{DynamicResource TextBrush}" />
+                        </Button>
                         <Button x:Name="MusicAddButton"
-                                Content="＋"
                                 Style="{StaticResource IconButton}"
                                 Width="42"
                                 Height="42"
+                                Padding="0"
                                 Margin="2,0"
                                 ToolTip="Добавить в свой альбом"
-                                Click="MusicAddButton_Click" />
-                        <StackPanel Margin="6,0,0,0">
+                                Click="MusicAddButton_Click">
+                            <Grid Width="16" Height="16">
+                                <Rectangle Width="16"
+                                           Height="2.5"
+                                           RadiusX="1.25"
+                                           RadiusY="1.25"
+                                           Fill="{DynamicResource TextBrush}"
+                                           VerticalAlignment="Center" />
+                                <Rectangle Width="2.5"
+                                           Height="16"
+                                           RadiusX="1.25"
+                                           RadiusY="1.25"
+                                           Fill="{DynamicResource TextBrush}"
+                                           HorizontalAlignment="Center" />
+                            </Grid>
+                        </Button>
+                        <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
                             <Button x:Name="MusicExpandButton"
-                                    Content="⌄"
                                     Style="{StaticResource IconButton}"
-                                    Width="34"
-                                    Height="24"
+                                    Width="36"
+                                    Height="30"
                                     Padding="0"
-                                    Click="MusicExpandButton_Click" />
+                                    ToolTip="Развернуть"
+                                    Click="MusicExpandButton_Click">
+                                <Path Data="M 1,4 L 8,11 L 15,4"
+                                      Stroke="{DynamicResource TextBrush}"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Stretch="Uniform"
+                                      Width="16"
+                                      Height="9"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                            </Button>
                             <Button x:Name="MusicCollapseButton"
-                                    Content="⌃"
                                     Style="{StaticResource IconButton}"
-                                    Width="34"
-                                    Height="24"
+                                    Width="36"
+                                    Height="30"
                                     Padding="0"
-                                    Margin="0,2,0,0"
-                                    Click="MusicCollapseButton_Click" />
+                                    Margin="0,3,0,0"
+                                    ToolTip="Свернуть"
+                                    Click="MusicCollapseButton_Click">
+                                <Path Data="M 1,11 L 8,4 L 15,11"
+                                      Stroke="{DynamicResource TextBrush}"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Stretch="Uniform"
+                                      Width="16"
+                                      Height="9"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                            </Button>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
