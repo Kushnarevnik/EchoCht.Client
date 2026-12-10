@@ -1,0 +1,93 @@
+<UserControl x:Class="EchoChat.Client.Views.GroupProfileView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource TextBrush}">
+    <Border CornerRadius="24" Background="{StaticResource SurfaceSolidBrush}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Margin="28,24,28,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        Content="← Назад"
+                        Style="{StaticResource BackButton}"
+                        Click="BackButton_Click" />
+                <TextBlock Grid.Column="1"
+                           Text="Профиль группы"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+                <StackPanel Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,28">
+                    <Border x:Name="AvatarBorder"
+                            Width="120"
+                            Height="120"
+                            CornerRadius="60"
+                            Background="#1E293B"
+                            ClipToBounds="True"
+                            HorizontalAlignment="Center"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="AvatarBorder_MouseLeftButtonUp">
+                        <TextBlock x:Name="AvatarText"
+                                   Text="?"
+                                   FontSize="38"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+
+                    <TextBlock x:Name="RoleText"
+                               FontSize="12"
+                               Foreground="{StaticResource AccentBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,10,0,0" />
+
+                    <TextBlock Text="Название" Style="{StaticResource FieldLabel}" Margin="2,18,0,6" />
+                    <TextBox x:Name="TitleBox" Height="42" />
+
+                    <TextBlock Text="Описание" Style="{StaticResource FieldLabel}" Margin="2,12,0,6" />
+                    <TextBox x:Name="DescriptionBox"
+                             Height="100"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalContentAlignment="Top" />
+
+                    <Button x:Name="SaveButton"
+                            Content="Сохранить группу"
+                            Style="{StaticResource PrimaryButton}"
+                            Margin="0,14,0,0"
+                            Click="SaveButton_Click" />
+
+                    <Button x:Name="MuteButton"
+                            Content="🔕 Выключить уведомления"
+                            Style="{StaticResource GhostButton}"
+                            Margin="0,10,0,0"
+                            Click="MuteButton_Click" />
+
+                    <Button x:Name="LeaveButton"
+                            Content="Выйти из группы"
+                            Style="{StaticResource DangerButton}"
+                            Margin="0,8,0,0"
+                            Click="LeaveButton_Click" />
+
+                    <TextBlock x:Name="HintTextBlock"
+                               Style="{StaticResource MutedText}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               Margin="0,12,0,0" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>
