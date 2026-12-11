@@ -103,22 +103,27 @@ namespace EchoChat.Client.Api
 
             if (key == "custom" && parts.Length == 2 && TryParseColor(parts[1], out var accent))
             {
-                return new ThemeDefinition
-                {
-                    Key = theme.Key,
-                    Title = theme.Title,
-                    Accent = parts[1],
-                    BackgroundTop = theme.BackgroundTop,
-                    BackgroundMiddle = theme.BackgroundMiddle,
-                    BackgroundBottom = theme.BackgroundBottom,
-                    Surface = theme.Surface,
-                    NavPanel = theme.NavPanel,
-                    Input = theme.Input,
-                    Border = theme.Border
-                };
+                return CreateCustomTheme(parts[1].Trim(), accent);
             }
 
             return theme;
+        }
+
+        private static ThemeDefinition CreateCustomTheme(string accentValue, Color accent)
+        {
+            return new ThemeDefinition
+            {
+                Key = "custom",
+                Title = "Своя тема",
+                Accent = accentValue,
+                BackgroundTop = ToHex(Blend(ParseColor("#05070A"), accent, 0.12)),
+                BackgroundMiddle = ToHex(Blend(ParseColor("#0B1018"), accent, 0.22)),
+                BackgroundBottom = ToHex(Blend(ParseColor("#030507"), accent, 0.08)),
+                Surface = ToHex(Blend(ParseColor("#101720"), accent, 0.2)),
+                NavPanel = ToHex(Blend(ParseColor("#141C27"), accent, 0.26)),
+                Input = ToHex(Blend(ParseColor("#080C12"), accent, 0.15)),
+                Border = ToHex(Blend(ParseColor("#2A3542"), accent, 0.45))
+            };
         }
 
         public static void Apply(string? value)
@@ -141,12 +146,24 @@ namespace EchoChat.Client.Api
             SetBrush(resources, "BubbleMineBrush", Blend(ParseColor(theme.Surface), accent, 0.32));
             SetBrush(resources, "BubbleOtherBrush", Blend(ParseColor(theme.Surface), ParseColor(theme.Input), 0.28));
             SetBrush(resources, "OverlayBrush", WithAlpha(ParseColor(theme.Surface), 230));
+
+            if (theme.Key == "custom")
+            {
+                SetBrush(resources, "TextBrush", Blend(Colors.White, accent, 0.14));
+                SetBrush(resources, "MutedTextBrush", Blend(ParseColor("#8B98A5"), accent, 0.38));
+            }
+            else
+            {
+                SetBrush(resources, "TextBrush", ParseColor("#E6EDF3"));
+                SetBrush(resources, "MutedTextBrush", ParseColor("#8B98A5"));
+            }
+
             SetWindowBackground(resources, theme);
         }
 
         public static void ApplyFontScale(FrameworkElement root, int percent)
         {
-            var scale = Math.Clamp(percent, 85, 130) / 100.0;
+            var scale = Math.Clamp(percent, 85, 160) / 100.0;
             root.LayoutTransform = new ScaleTransform(scale, scale);
         }
 
@@ -219,6 +236,8 @@ namespace EchoChat.Client.Api
                 return false;
             }
         }
+
+        private static string ToHex(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 
         private static Color WithAlpha(Color color, byte alpha) =>
             Color.FromArgb(alpha, color.R, color.G, color.B);
