@@ -9,17 +9,17 @@
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanMinimize"
         FontFamily="Segoe UI"
-        Foreground="{StaticResource TextBrush}"
-        Background="{StaticResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        Background="{DynamicResource WindowBackgroundBrush}"
         FocusManager.FocusedElement="{Binding ElementName=ServerTextBox}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
     <Grid>
         <Border Width="420"
                 Padding="32"
-                Background="{StaticResource SurfaceSolidBrush}"
+                Background="{DynamicResource SurfaceSolidBrush}"
                 CornerRadius="24"
-                BorderBrush="{StaticResource PanelBorderBrush}"
+                BorderBrush="{DynamicResource PanelBorderBrush}"
                 BorderThickness="1"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center">
@@ -31,11 +31,11 @@
                 <TextBlock Text="Echo"
                            FontSize="38"
                            FontWeight="Bold"
-                           Foreground="{StaticResource AccentBrush}"
+                           Foreground="{DynamicResource AccentBrush}"
                            HorizontalAlignment="Center" />
                 <TextBlock Text="мессенджер"
                            FontSize="13"
-                           Foreground="{StaticResource MutedTextBrush}"
+                           Foreground="{DynamicResource MutedTextBrush}"
                            HorizontalAlignment="Center"
                            Margin="0,2,0,0" />
 

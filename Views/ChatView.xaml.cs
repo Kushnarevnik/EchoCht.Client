@@ -47,6 +47,12 @@ namespace EchoChat.Client.Views
             }
 
             UpdateMuteButton();
+            if (details.Type == "personal" && details.ContactBlocked)
+            {
+                InputBox.IsEnabled = false;
+                SendButton.IsEnabled = false;
+                InputBox.ToolTip = "Нельзя отправить сообщение: пользователь заблокирован.";
+            }
 
             Loaded += ChatView_Loaded;
             Unloaded += ChatView_Unloaded;
@@ -158,7 +164,7 @@ namespace EchoChat.Client.Views
 
             var time = new TextBlock
             {
-                Text = UiText.TimeText(message.SentAt) + (message.EditedAt is null ? string.Empty : " · изм."),
+                Text = UiText.TimeText(message.SentAt) + (message.EditedAt is null ? string.Empty : " · изм.") + (message.IsMine ? "  ✓" : string.Empty),
                 FontSize = 10,
                 Foreground = (Brush)FindResource("MutedTextBrush"),
                 VerticalAlignment = VerticalAlignment.Center
@@ -315,9 +321,9 @@ namespace EchoChat.Client.Views
             await SendAsync();
         }
 
-        private async void InputBox_KeyDown(object sender, KeyEventArgs e)
+        private async void InputBox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key == Key.Enter && !Keyboard.IsKeyDown(Key.LeftShift) && !Keyboard.IsKeyDown(Key.RightShift))
+            if (e.Key == Key.Enter && (Keyboard.Modifiers & ModifierKeys.Shift) == 0)
             {
                 e.Handled = true;
                 await SendAsync();
@@ -326,6 +332,12 @@ namespace EchoChat.Client.Views
 
         private async Task SendAsync()
         {
+            if (details.Type == "personal" && details.ContactBlocked)
+            {
+                MessageBox.Show(Window.GetWindow(this), "Нельзя отправить сообщение заблокированному пользователю.", "Echo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             var text = InputBox.Text.Trim();
             if (text.Length == 0)
             {

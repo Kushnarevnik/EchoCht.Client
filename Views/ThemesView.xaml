@@ -1,8 +1,8 @@
 <UserControl x:Class="EchoChat.Client.Views.ThemesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Foreground="{StaticResource TextBrush}">
-    <Border CornerRadius="24" Background="{StaticResource SurfaceSolidBrush}">
+             Foreground="{DynamicResource TextBrush}">
+    <Border CornerRadius="24" Background="{DynamicResource SurfaceSolidBrush}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -36,8 +36,8 @@
 
                     <TextBlock Text="Пользовательская тема"
                                Style="{StaticResource SectionTitle}" />
-                    <Border Background="{StaticResource InputBackgroundBrush}"
-                            BorderBrush="{StaticResource PanelBorderBrush}"
+                    <Border Background="{DynamicResource InputBackgroundBrush}"
+                            BorderBrush="{DynamicResource PanelBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="12"
                             Padding="16"

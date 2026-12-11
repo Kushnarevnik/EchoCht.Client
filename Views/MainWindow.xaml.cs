@@ -1,6 +1,7 @@
 using EchoChat.Client.Api;
 using EchoChat.Contracts;
 using System.Diagnostics;
+using System.IO;
 using System.Media;
 using System.Windows;
 using System.Windows.Controls;
@@ -26,7 +27,7 @@ namespace EchoChat.Client.Views
         private readonly DispatcherTimer musicTimer = new DispatcherTimer();
 
         private MusicTrackDto? currentTrack;
-        private MusicPanelState musicState = MusicPanelState.Normal;
+        private MusicPanelState musicState = MusicPanelState.Collapsed;
         private bool sliderDragging;
         private int unreadCount;
         private int notifyUnreadCount;
@@ -53,7 +54,7 @@ namespace EchoChat.Client.Views
             player.MediaEnded += Player_MediaEnded;
             player.MediaFailed += Player_MediaFailed;
 
-            SetMusicState(MusicPanelState.Normal);
+            SetMusicState(MusicPanelState.Collapsed);
         }
 
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -78,6 +79,7 @@ namespace EchoChat.Client.Views
             }
 
             UpdateStatusView();
+            StartCrystalAnimations();
             crystalTimer.Start();
             chatTimer.Start();
             musicTimer.Start();
@@ -108,6 +110,16 @@ namespace EchoChat.Client.Views
         private void ProfileButton_Click(object sender, RoutedEventArgs e)
         {
             ShowProfile();
+        }
+
+        private void SearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            var view = new SearchView(api);
+            view.BackRequested += (_, _) => ShowHome();
+            view.ChatSelected += (_, chatId) => ShowChat(chatId);
+            PageHost.Content = view;
+            OverlayHost.Content = null;
+            UpdateCrystalVisibility();
         }
 
         private void ShowHome()
@@ -280,8 +292,6 @@ namespace EchoChat.Client.Views
             view.BlacklistRequested += (_, _) => ShowBlacklist();
             view.MusicRequested += (_, _) => ShowMusic();
             view.ThemesRequested += (_, _) => ShowThemes();
-            view.SettingsRequested += (_, _) => ShowSettings();
-            view.MusicPlayRequested += (_, track) => PlayTrack(track);
             OverlayHost.Content = view;
             UpdateCrystalVisibility();
         }
@@ -381,7 +391,11 @@ namespace EchoChat.Client.Views
 
             var view = new ThemesView();
             view.BackRequested += (_, _) => ShowProfile();
-            view.ThemeChanged += async (_, theme) => await SaveThemeAsync(theme);
+            view.ThemeChanged += async (_, theme) =>
+            {
+                await SaveThemeAsync(theme);
+                view.RefreshCurrentText();
+            };
             OverlayHost.Content = view;
             UpdateCrystalVisibility();
         }
@@ -469,8 +483,31 @@ namespace EchoChat.Client.Views
 
         private void CrystalTimer_Tick(object? sender, EventArgs e)
         {
-            rotationAngle = (rotationAngle + 0.25 + unreadCount * 0.5) % 360;
-            CrystalRotation.Angle = rotationAngle;
+            rotationAngle = (rotationAngle + 0.035 + unreadCount * 0.001) % (Math.PI * 2);
+            CrystalHorizontalScale.ScaleX = Math.Cos(rotationAngle);
+        }
+
+        private void StartCrystalAnimations()
+        {
+            var floatAnimation = new DoubleAnimation(-7, 7, TimeSpan.FromSeconds(2.6))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever,
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+            };
+            CrystalFloat.BeginAnimation(TranslateTransform.YProperty, floatAnimation);
+            StartGlowPulse();
+        }
+
+        private void StartGlowPulse()
+        {
+            var pulse = new DoubleAnimation(0.34, 0.52, TimeSpan.FromSeconds(1.7))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever,
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+            };
+            CrystalGlow.BeginAnimation(OpacityProperty, pulse);
         }
 
         private void NotifyCrystal()
@@ -484,6 +521,7 @@ namespace EchoChat.Client.Views
             CrystalShake.BeginAnimation(TranslateTransform.XProperty, shake);
 
             var glow = new DoubleAnimation(1, 0.45, TimeSpan.FromMilliseconds(700));
+            glow.Completed += (_, _) => StartGlowPulse();
             CrystalGlow.BeginAnimation(OpacityProperty, glow);
 
             if (Session.Settings?.SoundEnabled == true && Session.Profile?.Status != "dnd")
@@ -641,7 +679,7 @@ namespace EchoChat.Client.Views
 
         private void MusicCollapseButton_Click(object sender, RoutedEventArgs e)
         {
-            SetMusicState(musicState == MusicPanelState.Expanded ? MusicPanelState.Normal : MusicPanelState.Collapsed);
+            SetMusicState(MusicPanelState.Collapsed);
         }
 
         private void SetMusicState(MusicPanelState state)
@@ -673,7 +711,7 @@ namespace EchoChat.Client.Views
             MusicStopButton.Visibility = state == MusicPanelState.Collapsed ? Visibility.Collapsed : Visibility.Visible;
             MusicAddButton.Visibility = state == MusicPanelState.Collapsed ? Visibility.Collapsed : Visibility.Visible;
             MusicExpandButton.Visibility = state == MusicPanelState.Expanded ? Visibility.Collapsed : Visibility.Visible;
-            MusicCollapseButton.Visibility = state == MusicPanelState.Collapsed ? Visibility.Collapsed : Visibility.Visible;
+            MusicCollapseButton.Visibility = state == MusicPanelState.Expanded ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void PlayTrack(MusicTrackDto track)
@@ -681,11 +719,14 @@ namespace EchoChat.Client.Views
             try
             {
                 currentTrack = track;
+                var metadata = AudioMetadata.Read(track.FilePath);
+                var title = string.IsNullOrWhiteSpace(metadata.Title) ? track.Title : metadata.Title;
+                var artist = string.IsNullOrWhiteSpace(metadata.Artist) ? track.Artist : metadata.Artist;
                 player.Open(new Uri(track.FilePath));
                 player.Play();
                 MusicPlayButton.Content = "❚❚";
-                MusicTitleText.Text = string.IsNullOrWhiteSpace(track.Title) ? "Без названия" : track.Title;
-                MusicArtistText.Text = string.IsNullOrWhiteSpace(track.Artist) ? "Неизвестный исполнитель" : track.Artist;
+                MusicTitleText.Text = string.IsNullOrWhiteSpace(title) ? Path.GetFileNameWithoutExtension(track.FilePath) : title;
+                MusicArtistText.Text = string.IsNullOrWhiteSpace(artist) || artist == "Неизвестный исполнитель" ? "Исполнитель не указан" : artist;
                 MusicCoverPlaceholder.Visibility = Visibility.Visible;
                 MusicCoverImage.Source = null;
                 MusicSlider.Value = 0;
@@ -770,9 +811,14 @@ namespace EchoChat.Client.Views
                 settings.ShowBio,
                 settings.ShowMusic);
 
+            Session.Settings = settings with { Theme = theme };
+            ThemeManager.Apply(theme);
+
             var result = await api.SaveSettingsAsync(request);
             if (!result.Ok)
             {
+                Session.Settings = settings;
+                ThemeManager.Apply(settings.Theme);
                 MessageBox.Show(this, result.Error!, "Echo", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }

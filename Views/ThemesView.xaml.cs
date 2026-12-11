@@ -43,6 +43,7 @@ namespace EchoChat.Client.Views
                 Cursor = System.Windows.Input.Cursors.Hand,
                 Padding = new Thickness(14)
             };
+            card.SetResourceReference(Border.BorderBrushProperty, "PanelBorderBrush");
 
             var panel = new StackPanel();
             panel.Children.Add(new Border
@@ -107,6 +108,8 @@ namespace EchoChat.Client.Views
             var current = ThemeManager.Resolve(Session.Settings?.Theme).Title;
             CurrentThemeText.Text = "Текущая тема: " + current;
         }
+
+        public void RefreshCurrentText() => UpdateCurrentText();
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {

@@ -86,6 +86,7 @@ namespace EchoChat.Client.Views
         {
             if (!string.IsNullOrWhiteSpace(PhoneBox.Text))
             {
+                PhoneBox.Text = PhoneNumberFormatter.FormatRussian(PhoneBox.Text);
                 await LookupAsync(false);
             }
         }
@@ -100,7 +101,7 @@ namespace EchoChat.Client.Views
 
         private async Task LookupAsync(bool manual)
         {
-            var value = !string.IsNullOrWhiteSpace(PhoneBox.Text) ? PhoneBox.Text.Trim() : UsernameBox.Text.Trim();
+            var value = !string.IsNullOrWhiteSpace(PhoneBox.Text) ? PhoneNumberFormatter.Normalize(PhoneBox.Text) : UsernameBox.Text.Trim();
             if (value.Length < 2)
             {
                 if (manual)
@@ -127,7 +128,7 @@ namespace EchoChat.Client.Views
             FirstNameBox.Text = result.Data.FirstName;
             LastNameBox.Text = result.Data.LastName;
             UsernameBox.Text = result.Data.Username;
-            PhoneBox.Text = result.Data.Phone;
+            PhoneBox.Text = PhoneNumberFormatter.FormatRussian(result.Data.Phone);
             avatarBase64 = result.Data.AvatarBase64;
             LookupText.Text = $"Найден пользователь @{result.Data.Username}. Данные подставлены.";
             ApplyAvatar();
@@ -153,7 +154,7 @@ namespace EchoChat.Client.Views
                 FirstNameBox.Text.Trim(),
                 LastNameBox.Text.Trim(),
                 UsernameBox.Text.Trim(),
-                string.IsNullOrWhiteSpace(PhoneBox.Text) ? null : PhoneBox.Text.Trim(),
+                string.IsNullOrWhiteSpace(PhoneBox.Text) ? null : PhoneNumberFormatter.Normalize(PhoneBox.Text),
                 avatarBase64);
 
             SaveButton.IsEnabled = false;

@@ -43,7 +43,7 @@ namespace EchoChat.Client.Views
         {
             var card = new Border
             {
-                Background = new SolidColorBrush(Color.FromArgb(140, 18, 26, 36)),
+                Background = (Brush)FindResource("SurfaceBrush"),
                 BorderBrush = (Brush)FindResource("PanelBorderBrush"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(14),

@@ -46,7 +46,20 @@ namespace EchoChat.Client.Views
             }
 
             tracks.Clear();
-            tracks.AddRange(result.Data!);
+            tracks.AddRange(result.Data!.Select(track =>
+            {
+                var metadata = AudioMetadata.Read(track.FilePath);
+                var fallbackTitle = Path.GetFileNameWithoutExtension(track.FilePath);
+                return track with
+                {
+                    Title = string.IsNullOrWhiteSpace(metadata.Title)
+                        ? (string.IsNullOrWhiteSpace(track.Title) ? fallbackTitle : track.Title)
+                        : metadata.Title,
+                    Artist = string.IsNullOrWhiteSpace(metadata.Artist)
+                        ? (string.IsNullOrWhiteSpace(track.Artist) || track.Artist == "Неизвестный исполнитель" ? "Исполнитель не указан" : track.Artist)
+                        : metadata.Artist
+                };
+            }));
             BuildList();
 
             if (selected is not null)
@@ -83,7 +96,7 @@ namespace EchoChat.Client.Views
             {
                 Background = track.IsProfileMusic
                     ? (Brush)FindResource("AccentSoftBrush")
-                    : new SolidColorBrush(Color.FromArgb(140, 18, 26, 36)),
+                    : (Brush)FindResource("SurfaceBrush"),
                 BorderBrush = (Brush)FindResource("PanelBorderBrush"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(12),
@@ -177,8 +190,12 @@ namespace EchoChat.Client.Views
         private void Select(MusicTrackDto track)
         {
             selected = track;
-            NowPlayingTitle.Text = string.IsNullOrWhiteSpace(track.Title) ? "Без названия" : track.Title;
-            NowPlayingArtist.Text = string.IsNullOrWhiteSpace(track.Artist) ? "Неизвестный исполнитель" : track.Artist;
+            var metadata = AudioMetadata.Read(track.FilePath);
+            NowPlayingTitle.Text = string.IsNullOrWhiteSpace(metadata.Title) ? track.Title : metadata.Title;
+            var artist = string.IsNullOrWhiteSpace(metadata.Artist) ? track.Artist : metadata.Artist;
+            NowPlayingArtist.Text = string.IsNullOrWhiteSpace(artist) || artist == "Неизвестный исполнитель"
+                ? "Исполнитель не указан"
+                : artist;
             BigCoverImage.Source = null;
             BigCoverText.Visibility = Visibility.Visible;
         }
@@ -241,9 +258,10 @@ namespace EchoChat.Client.Views
                 return;
             }
 
+            var metadata = AudioMetadata.Read(dialog.FileName);
             var request = new SaveMusicTrackRequest(
-                Path.GetFileNameWithoutExtension(dialog.FileName),
-                "Неизвестный исполнитель",
+                string.IsNullOrWhiteSpace(metadata.Title) ? Path.GetFileNameWithoutExtension(dialog.FileName) : metadata.Title,
+                string.IsNullOrWhiteSpace(metadata.Artist) ? "Исполнитель не указан" : metadata.Artist,
                 dialog.FileName);
 
             var result = await api.AddMusicAsync(request);
@@ -254,7 +272,11 @@ namespace EchoChat.Client.Views
             }
 
             await ReloadAsync();
-            Select(result.Data!);
+            var addedTrack = tracks.FirstOrDefault(track => track.Id == result.Data!.Id);
+            if (addedTrack is not null)
+            {
+                Select(addedTrack);
+            }
         }
 
         private void PlayButton_Click(object sender, RoutedEventArgs e)

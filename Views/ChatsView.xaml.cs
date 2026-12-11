@@ -23,14 +23,14 @@ namespace EchoChat.Client.Views
             if (isGroup)
             {
                 TitleTextBlock.Text = "Групповые чаты";
-                RootBorder.Background = new SolidColorBrush(Color.FromRgb(20, 29, 44));
-                AccentBar.Background = new SolidColorBrush(Color.FromRgb(124, 158, 255));
+                RootBorder.Background = (Brush)FindResource("SurfaceSolidBrush");
+                AccentBar.Background = (Brush)FindResource("AccentBrush");
             }
             else
             {
                 TitleTextBlock.Text = "Личные чаты";
-                RootBorder.Background = new SolidColorBrush(Color.FromRgb(18, 31, 26));
-                AccentBar.Background = new SolidColorBrush(Color.FromRgb(110, 231, 183));
+                RootBorder.Background = (Brush)FindResource("SurfaceSolidBrush");
+                AccentBar.Background = (Brush)FindResource("AccentBrush");
             }
 
             BuildList();
@@ -60,7 +60,7 @@ namespace EchoChat.Client.Views
             {
                 Background = chat.UnreadCount > 0
                     ? (Brush)FindResource("AccentSoftBrush")
-                    : new SolidColorBrush(Color.FromArgb(140, 18, 26, 36)),
+                    : (Brush)FindResource("SurfaceBrush"),
                 BorderBrush = (Brush)FindResource("PanelBorderBrush"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(14),

@@ -105,6 +105,11 @@ namespace EchoChat.Client.Views
             ApplyImages();
         }
 
+        private void PhoneBox_LostFocus(object sender, System.Windows.RoutedEventArgs e)
+        {
+            PhoneBox.Text = PhoneNumberFormatter.FormatRussian(PhoneBox.Text);
+        }
+
         private async void SaveButton_Click(object sender, RoutedEventArgs e)
         {
             HideError();
@@ -118,7 +123,7 @@ namespace EchoChat.Client.Views
             var request = new UpdateProfileRequest(
                 FirstNameBox.Text.Trim(),
                 LastNameBox.Text.Trim(),
-                string.IsNullOrWhiteSpace(PhoneBox.Text) ? null : PhoneBox.Text.Trim(),
+                string.IsNullOrWhiteSpace(PhoneBox.Text) ? null : PhoneNumberFormatter.Normalize(PhoneBox.Text),
                 string.IsNullOrWhiteSpace(BioBox.Text) ? null : BioBox.Text.Trim(),
                 avatarBase64,
                 bannerBase64);

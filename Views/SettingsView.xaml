@@ -1,8 +1,8 @@
 <UserControl x:Class="EchoChat.Client.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Foreground="{StaticResource TextBrush}">
-    <Border CornerRadius="24" Background="{StaticResource SurfaceSolidBrush}">
+             Foreground="{DynamicResource TextBrush}">
+    <Border CornerRadius="24" Background="{DynamicResource SurfaceSolidBrush}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -31,8 +31,8 @@
             <ScrollViewer Grid.Row="1" Margin="28,16,28,24" VerticalScrollBarVisibility="Auto">
                 <StackPanel Width="580" HorizontalAlignment="Center">
                     <TextBlock Text="Интерфейс" Style="{StaticResource SectionTitle}" />
-                    <Border Background="{StaticResource InputBackgroundBrush}"
-                            BorderBrush="{StaticResource PanelBorderBrush}"
+                    <Border Background="{DynamicResource InputBackgroundBrush}"
+                            BorderBrush="{DynamicResource PanelBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="12"
                             Padding="16">
@@ -49,8 +49,8 @@
                     </Border>
 
                     <TextBlock Text="Звуки" Style="{StaticResource SectionTitle}" />
-                    <Border Background="{StaticResource InputBackgroundBrush}"
-                            BorderBrush="{StaticResource PanelBorderBrush}"
+                    <Border Background="{DynamicResource InputBackgroundBrush}"
+                            BorderBrush="{DynamicResource PanelBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="12"
                             Padding="16">
@@ -69,8 +69,8 @@
                     </Border>
 
                     <TextBlock Text="Конфиденциальность" Style="{StaticResource SectionTitle}" />
-                    <Border Background="{StaticResource InputBackgroundBrush}"
-                            BorderBrush="{StaticResource PanelBorderBrush}"
+                    <Border Background="{DynamicResource InputBackgroundBrush}"
+                            BorderBrush="{DynamicResource PanelBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="12"
                             Padding="16">
@@ -111,8 +111,8 @@
                             Click="SaveButton_Click" />
 
                     <TextBlock Text="Аккаунт" Style="{StaticResource SectionTitle}" />
-                    <Border Background="{StaticResource InputBackgroundBrush}"
-                            BorderBrush="{StaticResource PanelBorderBrush}"
+                    <Border Background="{DynamicResource InputBackgroundBrush}"
+                            BorderBrush="{DynamicResource PanelBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="12"
                             Padding="16">
@@ -141,8 +141,8 @@
                                Style="{StaticResource SectionTitle}"
                                Visibility="Collapsed" />
                     <Border x:Name="AdminPanel"
-                            Background="{StaticResource InputBackgroundBrush}"
-                            BorderBrush="{StaticResource PanelBorderBrush}"
+                            Background="{DynamicResource InputBackgroundBrush}"
+                            BorderBrush="{DynamicResource PanelBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="12"
                             Padding="16"

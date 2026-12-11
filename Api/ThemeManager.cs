@@ -131,11 +131,16 @@ namespace EchoChat.Client.Api
 
             SetBrush(resources, "AccentBrush", accent);
             SetBrush(resources, "AccentDarkBrush", Blend(accent, Colors.Black, 0.45));
+            SetBrush(resources, "AccentSoftBrush", WithAlpha(accent, 0x26));
             SetBrush(resources, "SurfaceSolidBrush", ParseColor(theme.Surface));
             SetBrush(resources, "InputBackgroundBrush", ParseColor(theme.Input));
             SetBrush(resources, "PanelBorderBrush", ParseColor(theme.Border));
             SetBrush(resources, "NavPanelBrush", WithAlpha(ParseColor(theme.NavPanel), 179));
             SetBrush(resources, "SurfaceBrush", WithAlpha(ParseColor(theme.Surface), 204));
+            SetBrush(resources, "HoverBrush", WithAlpha(accent, 0x22));
+            SetBrush(resources, "BubbleMineBrush", Blend(ParseColor(theme.Surface), accent, 0.32));
+            SetBrush(resources, "BubbleOtherBrush", Blend(ParseColor(theme.Surface), ParseColor(theme.Input), 0.28));
+            SetBrush(resources, "OverlayBrush", WithAlpha(ParseColor(theme.Surface), 230));
             SetWindowBackground(resources, theme);
         }
 

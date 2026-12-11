@@ -16,8 +16,6 @@ namespace EchoChat.Client.Views
         public event EventHandler? BlacklistRequested;
         public event EventHandler? MusicRequested;
         public event EventHandler? ThemesRequested;
-        public event EventHandler? SettingsRequested;
-        public event EventHandler<MusicTrackDto>? MusicPlayRequested;
 
         public ProfileView(ApiClient api)
         {
@@ -44,9 +42,12 @@ namespace EchoChat.Client.Views
                 return;
             }
 
-            MusicTitleText.Text = profileTrack.Title;
-            MusicHintText.Text = profileTrack.Artist;
-            MusicPlayRequested?.Invoke(this, profileTrack);
+            var metadata = AudioMetadata.Read(profileTrack.FilePath);
+            MusicTitleText.Text = string.IsNullOrWhiteSpace(metadata.Title) ? profileTrack.Title : metadata.Title;
+            var artist = string.IsNullOrWhiteSpace(metadata.Artist) ? profileTrack.Artist : metadata.Artist;
+            MusicHintText.Text = string.IsNullOrWhiteSpace(artist) || artist == "Неизвестный исполнитель"
+                ? "Исполнитель не указан"
+                : artist;
         }
 
         private void LoadProfile()
@@ -118,9 +119,5 @@ namespace EchoChat.Client.Views
             ThemesRequested?.Invoke(this, EventArgs.Empty);
         }
 
-        private void SettingsButton_Click(object sender, RoutedEventArgs e)
-        {
-            SettingsRequested?.Invoke(this, EventArgs.Empty);
-        }
     }
 }

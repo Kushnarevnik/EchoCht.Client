@@ -7,8 +7,8 @@
         MinWidth="1000"
         MinHeight="700"
         FontFamily="Segoe UI"
-        Foreground="{StaticResource TextBrush}"
-        Background="{StaticResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        Background="{DynamicResource WindowBackgroundBrush}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
     <Grid x:Name="RootGrid">
@@ -25,11 +25,11 @@
 
             <Border x:Name="MusicBar"
                     Grid.Row="0"
-                    Height="112"
+                    Height="54"
                     Margin="18,18,18,0"
-                    Background="{StaticResource SurfaceBrush}"
+                    Background="{DynamicResource SurfaceBrush}"
                     CornerRadius="16"
-                    BorderBrush="{StaticResource PanelBorderBrush}"
+                    BorderBrush="{DynamicResource PanelBorderBrush}"
                     BorderThickness="1">
                 <Grid Margin="12,10">
                     <Grid.ColumnDefinitions>
@@ -47,13 +47,13 @@
                             Background="Transparent"
                             Cursor="Hand"
                             Click="MusicCoverButton_Click">
-                        <Border CornerRadius="12" ClipToBounds="True" Background="{StaticResource InputBackgroundBrush}">
+                        <Border CornerRadius="12" ClipToBounds="True" Background="{DynamicResource InputBackgroundBrush}">
                             <Grid>
                                 <Image x:Name="MusicCoverImage" Stretch="UniformToFill" />
                                 <TextBlock x:Name="MusicCoverPlaceholder"
                                            Text="♪"
                                            FontSize="30"
-                                           Foreground="{StaticResource AccentBrush}"
+                                           Foreground="{DynamicResource AccentBrush}"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center" />
                             </Grid>
@@ -68,13 +68,18 @@
                         </Grid.RowDefinitions>
 
                         <TextBlock x:Name="MusicTitleText"
+                                   Grid.Row="0"
                                    Text="Музыка"
                                    FontSize="15"
                                    FontWeight="SemiBold"
+                                   TextWrapping="NoWrap"
                                    TextTrimming="CharacterEllipsis" />
                         <TextBlock x:Name="MusicArtistText"
+                                   Grid.Row="1"
                                    Text="Выберите песню в профиле"
                                    Style="{StaticResource MutedText}"
+                                   TextWrapping="NoWrap"
+                                   TextTrimming="CharacterEllipsis"
                                    Margin="0,2,0,0" />
 
                         <Grid x:Name="MusicProgressPanel" Grid.Row="2" Margin="0,8,0,0">
@@ -127,14 +132,14 @@
                                 Click="MusicAddButton_Click" />
                         <StackPanel Margin="6,0,0,0">
                             <Button x:Name="MusicExpandButton"
-                                    Content="⌃"
+                                    Content="⌄"
                                     Style="{StaticResource IconButton}"
                                     Width="34"
                                     Height="24"
                                     Padding="0"
                                     Click="MusicExpandButton_Click" />
                             <Button x:Name="MusicCollapseButton"
-                                    Content="⌄"
+                                    Content="⌃"
                                     Style="{StaticResource IconButton}"
                                     Width="34"
                                     Height="24"
@@ -147,9 +152,9 @@
             </Border>
 
             <Grid Grid.Row="1" Margin="18">
-                <Border Background="{StaticResource SurfaceBrush}"
+                <Border Background="{DynamicResource SurfaceBrush}"
                         CornerRadius="24"
-                        BorderBrush="{StaticResource PanelBorderBrush}"
+                        BorderBrush="{DynamicResource PanelBorderBrush}"
                         BorderThickness="1" />
 
                 <ContentControl x:Name="PageHost"
@@ -173,53 +178,76 @@
                     </Grid.RenderTransform>
 
                     <Ellipse x:Name="CrystalGlow"
-                             Width="400"
-                             Height="400"
-                             Opacity="0.45"
+                             Width="360"
+                             Height="360"
+                             Opacity="0.42"
                              IsHitTestVisible="False">
                         <Ellipse.Fill>
                             <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5">
-                                <GradientStop Color="#5EEAD4" Offset="0" />
+                                <GradientStop Color="#90FFFFFF" Offset="0" />
+                                <GradientStop Color="#505EEAD4" Offset="0.28" />
                                 <GradientStop Color="#005EEAD4" Offset="1" />
                             </RadialGradientBrush>
                         </Ellipse.Fill>
                         <Ellipse.Effect>
-                            <BlurEffect Radius="40" />
+                            <BlurEffect Radius="58" />
                         </Ellipse.Effect>
                     </Ellipse>
 
+                    <Ellipse Width="294"
+                             Height="294"
+                             Stroke="#28FFFFFF"
+                             StrokeThickness="1"
+                             StrokeDashArray="1 5"
+                             IsHitTestVisible="False" />
+
                     <Grid x:Name="CrystalShape"
-                          Width="220"
-                          Height="270"
+                          Width="228"
+                          Height="278"
                           RenderTransformOrigin="0.5,0.5"
                           IsHitTestVisible="False">
                         <Grid.RenderTransform>
-                            <RotateTransform x:Name="CrystalRotation" />
+                            <TransformGroup>
+                                <ScaleTransform x:Name="CrystalHorizontalScale" ScaleX="1" ScaleY="1" />
+                                <TranslateTransform x:Name="CrystalFloat" />
+                            </TransformGroup>
                         </Grid.RenderTransform>
 
-                        <Ellipse x:Name="CrystalBody" Width="220" Height="270">
-                            <Ellipse.Effect>
+                        <Polygon x:Name="CrystalBody"
+                                 Points="114,5 193,34 226,105 198,197 114,273 30,197 2,105 35,34"
+                                 Stroke="#BFFFFFFF"
+                                 StrokeThickness="1.5">
+                            <Polygon.Effect>
                                 <DropShadowEffect x:Name="CrystalShadow"
                                                   Color="#5EEAD4"
-                                                  BlurRadius="70"
+                                                  BlurRadius="48"
                                                   ShadowDepth="0"
-                                                  Opacity="0.9" />
-                            </Ellipse.Effect>
-                        </Ellipse>
+                                                  Opacity="0.82" />
+                            </Polygon.Effect>
+                        </Polygon>
 
-                        <Ellipse Width="64"
-                                 Height="170"
-                                 HorizontalAlignment="Left"
-                                 Margin="34,0,0,0"
-                                 Fill="#3AFFFFFF"
-                                 RenderTransformOrigin="0.5,0.5">
-                            <Ellipse.RenderTransform>
-                                <RotateTransform Angle="-16" />
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
+                        <!-- Crown facets -->
+                        <Polygon Points="114,5 35,34 2,105 73,105" Fill="#55FFFFFF" />
+                        <Polygon Points="114,5 73,105 114,105" Fill="#24FFFFFF" />
+                        <Polygon Points="114,5 114,105 155,105 193,34" Fill="#42FFFFFF" />
+                        <Polygon Points="193,34 155,105 226,105" Fill="#18FFFFFF" />
 
-                        <Polygon Points="110,14 158,135 110,256 62,135" Fill="#2FFFFFFF" />
-                        <Polygon Points="110,52 138,135 110,218 82,135" Fill="#22FFFFFF" />
+                        <!-- Girdle and pavilion facets -->
+                        <Polygon Points="2,105 226,105 198,128 30,128" Fill="#78FFFFFF" />
+                        <Polygon Points="2,105 73,105 114,128 30,128" Fill="#38FFFFFF" />
+                        <Polygon Points="73,105 155,105 114,128" Fill="#64FFFFFF" />
+                        <Polygon Points="155,105 226,105 198,128 114,128" Fill="#28FFFFFF" />
+                        <Polygon Points="30,128 114,128 114,273 30,197" Fill="#32FFFFFF" />
+                        <Polygon Points="114,128 198,128 198,197 114,273" Fill="#4AFFFFFF" />
+                        <Polygon Points="73,105 114,128 114,273" Fill="#20FFFFFF" />
+                        <Polygon Points="155,105 114,128 114,273" Fill="#38FFFFFF" />
+
+                        <!-- Fine internal reflections -->
+                        <Path Data="M 39,42 L 12,101" Stroke="#C8FFFFFF" StrokeThickness="2" Opacity="0.72" />
+                        <Path Data="M 47,39 L 27,82" Stroke="#70FFFFFF" StrokeThickness="1" />
+                        <Path Data="M 190,47 L 213,101" Stroke="#70FFFFFF" StrokeThickness="1.5" />
+                        <Path Data="M 61,139 L 91,158 L 104,226" Stroke="#72FFFFFF" StrokeThickness="1.2" Fill="{x:Null}" />
+                        <Path Data="M 167,139 L 137,158 L 124,226" Stroke="#50FFFFFF" StrokeThickness="1.2" Fill="{x:Null}" />
                     </Grid>
 
                     <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,6">
@@ -242,14 +270,14 @@
                        AllowsTransparency="True"
                        HorizontalOffset="-70"
                        VerticalOffset="-30">
-                    <Border Background="{StaticResource SurfaceSolidBrush}"
-                            BorderBrush="{StaticResource PanelBorderBrush}"
+                    <Border Background="{DynamicResource SurfaceSolidBrush}"
+                            BorderBrush="{DynamicResource PanelBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="14"
                             Padding="10">
                         <StackPanel Width="210">
                             <TextBlock Text="Статус аккаунта"
-                                       Foreground="{StaticResource MutedTextBrush}"
+                                       Foreground="{DynamicResource MutedTextBrush}"
                                        FontSize="12"
                                        Margin="6,2,0,8" />
                             <Button x:Name="StatusOnlineButton"
@@ -280,11 +308,12 @@
         </Grid>
 
         <Border Grid.Column="1"
-                Background="{StaticResource NavPanelBrush}"
-                BorderBrush="{StaticResource PanelBorderBrush}"
+                Background="{DynamicResource NavPanelBrush}"
+                BorderBrush="{DynamicResource PanelBorderBrush}"
                 BorderThickness="1,0,0,0">
             <Grid Margin="16">
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="*" />
@@ -331,6 +360,9 @@
                         <TextBlock Text="👤" Width="28" FontSize="15" />
                         <TextBlock Text="Профиль" VerticalAlignment="Center" />
                     </StackPanel>
+                </Button>
+                <Button Grid.Row="5" Style="{StaticResource NavButton}" Click="SearchButton_Click">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="⌕" Width="28" FontSize="20" /><TextBlock Text="Поиск" VerticalAlignment="Center" /></StackPanel>
                 </Button>
             </Grid>
         </Border>
