@@ -4,7 +4,9 @@ using Microsoft.Win32;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace EchoChat.Client.Views
 {
@@ -12,7 +14,16 @@ namespace EchoChat.Client.Views
     {
         private readonly ApiClient api;
         private string? avatarBase64;
+        private string? bannerSourceBase64;
         private string? bannerBase64;
+        private double bannerZoom = 1;
+        private double bannerOffsetX;
+        private double bannerOffsetY;
+        private bool bannerDragging;
+        private bool bannerMoved;
+        private Point bannerDragStart;
+        private double bannerStartLeft;
+        private double bannerStartTop;
 
         public event EventHandler? BackRequested;
         public event EventHandler? Saved;
@@ -29,8 +40,15 @@ namespace EchoChat.Client.Views
             BioBox.Text = profile?.Bio;
             avatarBase64 = profile?.AvatarBase64;
             bannerBase64 = profile?.BannerBase64;
+            bannerSourceBase64 = profile?.BannerBase64;
 
             ApplyImages();
+            Loaded += EditProfileView_Loaded;
+        }
+
+        private void EditProfileView_Loaded(object sender, RoutedEventArgs e)
+        {
+            UpdateBannerLayout(true);
         }
 
         private void ApplyImages()
@@ -43,18 +61,49 @@ namespace EchoChat.Client.Views
                 ? UiText.AvatarBrush($"{FirstNameBox.Text} {LastNameBox.Text}")
                 : new ImageBrush(avatar) { Stretch = Stretch.UniformToFill };
 
-            var banner = Images.FromBase64(bannerBase64);
+            var banner = Images.FromBase64(bannerSourceBase64);
             BannerImage.Source = banner;
             BannerHint.Visibility = banner is null ? Visibility.Visible : Visibility.Collapsed;
+            BannerZoomSlider.IsEnabled = banner is not null;
 
             if (banner is null)
             {
                 BannerBorder.Background = (Brush)FindResource("InputBackgroundBrush");
+                return;
             }
-            else
+
+            BannerBorder.Background = Brushes.Transparent;
+            UpdateBannerLayout(true);
+        }
+
+        private void UpdateBannerLayout(bool center = false)
+        {
+            if (BannerImage.Source is not BitmapImage image || image.PixelWidth == 0 || image.PixelHeight == 0)
             {
-                BannerBorder.Background = new ImageBrush(banner) { Stretch = Stretch.UniformToFill };
+                return;
             }
+
+            var viewWidth = BannerViewport.ActualWidth > 0 ? BannerViewport.ActualWidth : 520;
+            var viewHeight = BannerViewport.ActualHeight > 0 ? BannerViewport.ActualHeight : 150;
+            var baseScale = Math.Max(viewWidth / image.PixelWidth, viewHeight / image.PixelHeight);
+            var scale = baseScale * bannerZoom;
+            var width = image.PixelWidth * scale;
+            var height = image.PixelHeight * scale;
+
+            BannerImage.Width = width;
+            BannerImage.Height = height;
+
+            if (center)
+            {
+                bannerOffsetX = (viewWidth - width) / 2;
+                bannerOffsetY = (viewHeight - height) / 2;
+            }
+
+            bannerOffsetX = Math.Clamp(bannerOffsetX, Math.Min(0, viewWidth - width), 0);
+            bannerOffsetY = Math.Clamp(bannerOffsetY, Math.Min(0, viewHeight - height), 0);
+
+            Canvas.SetLeft(BannerImage, bannerOffsetX);
+            Canvas.SetTop(BannerImage, bannerOffsetY);
         }
 
         private void AvatarBorder_MouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -81,7 +130,59 @@ namespace EchoChat.Client.Views
             ApplyImages();
         }
 
-        private void BannerBorder_MouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void BannerBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            bannerMoved = false;
+            if (BannerImage.Source is null)
+            {
+                return;
+            }
+
+            bannerDragging = true;
+            bannerDragStart = e.GetPosition(BannerViewport);
+            bannerStartLeft = bannerOffsetX;
+            bannerStartTop = bannerOffsetY;
+            BannerViewport.CaptureMouse();
+        }
+
+        private void BannerBorder_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (!bannerDragging)
+            {
+                return;
+            }
+
+            var point = e.GetPosition(BannerViewport);
+            var dx = point.X - bannerDragStart.X;
+            var dy = point.Y - bannerDragStart.Y;
+
+            if (Math.Abs(dx) + Math.Abs(dy) > 3)
+            {
+                bannerMoved = true;
+            }
+
+            bannerOffsetX = bannerStartLeft + dx;
+            bannerOffsetY = bannerStartTop + dy;
+            UpdateBannerLayout();
+        }
+
+        private void BannerBorder_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (bannerDragging)
+            {
+                bannerDragging = false;
+                BannerViewport.ReleaseMouseCapture();
+            }
+
+            if (bannerMoved)
+            {
+                return;
+            }
+
+            ChooseBanner();
+        }
+
+        private void ChooseBanner()
         {
             var dialog = new OpenFileDialog
             {
@@ -101,8 +202,52 @@ namespace EchoChat.Client.Views
                 return;
             }
 
-            bannerBase64 = Images.ToBase64(dialog.FileName);
+            bannerSourceBase64 = Images.ToBase64(dialog.FileName);
+            bannerZoom = 1;
+            BannerZoomSlider.Value = 100;
+            BannerZoomLabel.Text = "100%";
             ApplyImages();
+        }
+
+        private void BannerZoomSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (BannerZoomLabel is null)
+            {
+                return;
+            }
+
+            bannerZoom = e.NewValue / 100;
+            BannerZoomLabel.Text = $"{(int)e.NewValue}%";
+            UpdateBannerLayout();
+        }
+
+        private void CaptureBanner()
+        {
+            if (BannerImage.Source is null)
+            {
+                return;
+            }
+
+            var viewWidth = (int)Math.Round(BannerViewport.ActualWidth > 0 ? BannerViewport.ActualWidth : 520);
+            var viewHeight = (int)Math.Round(BannerViewport.ActualHeight > 0 ? BannerViewport.ActualHeight : 150);
+
+            if (viewWidth < 2 || viewHeight < 2)
+            {
+                return;
+            }
+
+            BannerHint.Visibility = Visibility.Collapsed;
+            BannerViewport.UpdateLayout();
+
+            var bitmap = new RenderTargetBitmap(viewWidth, viewHeight, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(BannerViewport);
+
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+
+            using var stream = new MemoryStream();
+            encoder.Save(stream);
+            bannerBase64 = Convert.ToBase64String(stream.ToArray());
         }
 
         private void PhoneBox_LostFocus(object sender, System.Windows.RoutedEventArgs e)
@@ -119,6 +264,8 @@ namespace EchoChat.Client.Views
                 ShowError("Введите имя и фамилию.");
                 return;
             }
+
+            CaptureBanner();
 
             var request = new UpdateProfileRequest(
                 FirstNameBox.Text.Trim(),
