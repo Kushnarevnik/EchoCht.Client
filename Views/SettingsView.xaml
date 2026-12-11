@@ -40,7 +40,7 @@
                             <TextBlock x:Name="FontSizeLabel" Text="Размер шрифта: 100%" Style="{StaticResource FieldLabel}" />
                             <Slider x:Name="FontSizeSlider"
                                     Minimum="85"
-                                    Maximum="130"
+                                    Maximum="160"
                                     Value="100"
                                     TickFrequency="5"
                                     IsSnapToTickEnabled="True"
