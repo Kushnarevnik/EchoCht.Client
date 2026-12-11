@@ -13,6 +13,8 @@ namespace EchoChat.Client.Views
         private readonly ApiClient api;
         private readonly ChatDetails details;
         private readonly DispatcherTimer timer = new DispatcherTimer();
+        private readonly Dictionary<long, string?> senderAvatars = new Dictionary<long, string?>();
+        private readonly Dictionary<string, string?> senderAvatarsByName = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 
         private string lastSignature = string.Empty;
         private int? editingMessageId;
@@ -63,10 +65,41 @@ namespace EchoChat.Client.Views
 
         private async void ChatView_Loaded(object sender, RoutedEventArgs e)
         {
+            await LoadContactsAsync();
             await LoadMessagesAsync(true);
             await api.MarkReadAsync(details.Id);
             timer.Start();
             InputBox.Focus();
+        }
+
+        private async Task LoadContactsAsync()
+        {
+            if (details.Type != "group")
+            {
+                return;
+            }
+
+            var result = await api.GetContactsAsync();
+            if (!result.Ok)
+            {
+                return;
+            }
+
+            senderAvatars.Clear();
+            senderAvatarsByName.Clear();
+
+            foreach (var contact in result.Data!)
+            {
+                var fullName = $"{contact.FirstName} {contact.LastName}".Trim();
+                if (contact.ContactUserId is long userId)
+                {
+                    senderAvatars[userId] = contact.AvatarBase64;
+                }
+
+                senderAvatarsByName[fullName] = contact.AvatarBase64;
+                senderAvatarsByName[contact.Username] = contact.AvatarBase64;
+                senderAvatarsByName["@" + contact.Username] = contact.AvatarBase64;
+            }
         }
 
         private void ChatView_Unloaded(object sender, RoutedEventArgs e)
@@ -200,7 +233,66 @@ namespace EchoChat.Client.Views
             panel.Children.Add(footer);
             bubble.Child = panel;
 
+            if (details.Type == "group" && !message.IsMine)
+            {
+                return CreateGroupMessageRow(message, bubble);
+            }
+
             return bubble;
+        }
+
+        private FrameworkElement CreateGroupMessageRow(MessageDto message, Border bubble)
+        {
+            var row = new Grid { Margin = new Thickness(0, 4, 0, 4) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            var avatar = new Border
+            {
+                Width = 34,
+                Height = 34,
+                CornerRadius = new CornerRadius(17),
+                Margin = new Thickness(0, 2, 8, 0),
+                VerticalAlignment = VerticalAlignment.Top,
+                ClipToBounds = true,
+                Background = UiText.AvatarBrush(message.SenderName)
+            };
+
+            var image = Images.FromBase64(FindSenderAvatar(message));
+            if (image is not null)
+            {
+                avatar.Background = new ImageBrush(image) { Stretch = Stretch.UniformToFill };
+            }
+            else
+            {
+                avatar.Child = new TextBlock
+                {
+                    Text = UiText.Initials(message.SenderName),
+                    FontSize = 12,
+                    FontWeight = FontWeights.Bold,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+            }
+
+            bubble.Margin = new Thickness(0);
+            bubble.HorizontalAlignment = HorizontalAlignment.Left;
+
+            Grid.SetColumn(avatar, 0);
+            Grid.SetColumn(bubble, 1);
+            row.Children.Add(avatar);
+            row.Children.Add(bubble);
+            return row;
+        }
+
+        private string? FindSenderAvatar(MessageDto message)
+        {
+            if (senderAvatars.TryGetValue(message.SenderId, out var avatar))
+            {
+                return avatar;
+            }
+
+            return senderAvatarsByName.TryGetValue(message.SenderName, out avatar) ? avatar : null;
         }
 
         private Button CreateActionButton(string glyph, string tooltip, RoutedEventHandler handler)

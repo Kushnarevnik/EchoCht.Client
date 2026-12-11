@@ -28,8 +28,11 @@
                         Height="92"
                         CornerRadius="46"
                         Background="{DynamicResource InputBackgroundBrush}"
+                        ClipToBounds="True"
                         HorizontalAlignment="Center"
-                        Margin="0,0,0,6">
+                        Margin="0,0,0,6"
+                        Cursor="Hand"
+                        MouseLeftButtonUp="AvatarBorder_MouseLeftButtonUp">
                     <TextBlock x:Name="AvatarText"
                                Text="?"
                                FontSize="28"

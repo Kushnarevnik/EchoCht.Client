@@ -75,9 +75,46 @@ namespace EchoChat.Client.Views
 
             foreach (var contact in available)
             {
+                var fullName = $"{contact.FirstName} {contact.LastName}".Trim();
+                var avatar = new Border
+                {
+                    Width = 24,
+                    Height = 24,
+                    CornerRadius = new CornerRadius(12),
+                    Margin = new Thickness(0, 0, 8, 0),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    ClipToBounds = true,
+                    Background = UiText.AvatarBrush(fullName)
+                };
+
+                var image = Images.FromBase64(contact.AvatarBase64);
+                if (image is not null)
+                {
+                    avatar.Background = new ImageBrush(image) { Stretch = Stretch.UniformToFill };
+                }
+                else
+                {
+                    avatar.Child = new TextBlock
+                    {
+                        Text = UiText.Initials(fullName),
+                        FontSize = 10,
+                        FontWeight = FontWeights.Bold,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                }
+
+                var content = new StackPanel { Orientation = Orientation.Horizontal };
+                content.Children.Add(avatar);
+                content.Children.Add(new TextBlock
+                {
+                    Text = $"{fullName} (@{contact.Username})",
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+
                 var box = new CheckBox
                 {
-                    Content = $"{contact.FirstName} {contact.LastName} (@{contact.Username})",
+                    Content = content,
                     Tag = contact.Id
                 };
 
@@ -102,6 +139,11 @@ namespace EchoChat.Client.Views
             {
                 AvatarText.Visibility = Visibility.Visible;
             }
+        }
+
+        private void AvatarBorder_MouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            AvatarButton_Click(sender, e);
         }
 
         private void AvatarButton_Click(object sender, RoutedEventArgs e)
